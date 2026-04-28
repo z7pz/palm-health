@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+/Diseases of date palm leaves dataset
+# Build output
+dist/
+build/
+.next/
+out/
+.turbo/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# OS
+Thumbs.db
+
+# Prisma
+packages/database/node_modules/.prisma/
+
+# Uploads (local file storage for MVP)
+uploads/
+
+# TypeScript
+*.tsbuildinfo
+
+# Coverage
+coverage/

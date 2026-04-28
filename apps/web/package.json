@@ -1,0 +1,11 @@
+{
+  "name": "@palm-health/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Next.js scaffold lands in Phase 4'",
+    "build": "echo 'Next.js scaffold lands in Phase 4'",
+    "lint": "echo 'no-op until Phase 4'",
+    "typecheck": "echo 'no-op until Phase 4'"
+  }
+}

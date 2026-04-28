@@ -1,0 +1,139 @@
+// Palm Tree Health Monitoring System — database schema
+// Generated client lands in node_modules/.prisma/client per Prisma defaults.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String      @id @default(cuid())
+  email     String      @unique
+  name      String
+  role      Role
+  password  String
+  createdAt DateTime    @default(now())
+
+  orchards  Orchard[]
+  reviews   Diagnosis[]
+}
+
+model Orchard {
+  id         String   @id @default(cuid())
+  name       String
+  location   String
+  latitude   Float
+  longitude  Float
+  totalArea  Float?
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id])
+  trees      Tree[]
+  createdAt  DateTime @default(now())
+
+  @@index([ownerId])
+}
+
+model Tree {
+  id           String      @id @default(cuid())
+  treeNumber   String
+  orchardId    String
+  orchard      Orchard     @relation(fields: [orchardId], references: [id])
+  latitude     Float
+  longitude    Float
+  variety      String?
+  plantingDate DateTime?
+  status       TreeStatus  @default(HEALTHY)
+  images       Image[]
+  diagnoses    Diagnosis[]
+  createdAt    DateTime    @default(now())
+
+  @@unique([orchardId, treeNumber])
+  @@index([orchardId])
+  @@index([status])
+}
+
+model Image {
+  id         String      @id @default(cuid())
+  treeId     String
+  tree       Tree        @relation(fields: [treeId], references: [id])
+  filePath   String
+  fileSize   Int
+  capturedAt DateTime
+  uploadedAt DateTime    @default(now())
+  source     ImageSource
+  metadata   Json?
+  diagnoses  Diagnosis[]
+
+  @@index([treeId])
+}
+
+model Diagnosis {
+  id     String @id @default(cuid())
+  imageId String
+  image   Image  @relation(fields: [imageId], references: [id])
+  treeId  String
+  tree    Tree   @relation(fields: [treeId], references: [id])
+
+  // AI prediction
+  aiProvider       String
+  aiDiseaseCode    String
+  aiConfidence     Float
+  aiSeverity       Int
+  aiRecommendation String
+  aiUrgency        Urgency
+  aiRawResponse    Json
+
+  // Engineer review
+  reviewStatus     ReviewStatus @default(PENDING)
+  reviewedBy       String?
+  reviewer         User?        @relation(fields: [reviewedBy], references: [id])
+  reviewedAt       DateTime?
+  finalDiseaseCode String?
+  finalSeverity    Int?
+  engineerNotes    String?
+
+  createdAt DateTime @default(now())
+
+  @@index([treeId])
+  @@index([imageId])
+  @@index([reviewStatus])
+  @@index([reviewedBy])
+}
+
+enum Role {
+  OWNER
+  ENGINEER
+  ADMIN
+}
+
+enum TreeStatus {
+  HEALTHY
+  INFECTED
+  CRITICAL
+  UNDER_TREATMENT
+  DEAD
+}
+
+enum ImageSource {
+  DRONE
+  CAMERA
+  PHONE
+}
+
+enum Urgency {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ReviewStatus {
+  PENDING
+  CONFIRMED
+  CORRECTED
+  REJECTED
+}
